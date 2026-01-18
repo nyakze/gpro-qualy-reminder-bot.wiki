@@ -196,7 +196,7 @@ Contains all user settings and preferences:
     "active_snoozes": {...},
     "completed_quali": 5
   }
-}
+   }
 ```
 
 ### `gpro_calendar.json`
@@ -206,8 +206,27 @@ Current season race calendar cache:
 - Weather forecasts (when available)
 - Track information
 
+**File format:**
+```json
+{
+  "1": {
+    "quali_close": "2024-01-18T12:00:00",
+    "track": "Australia",
+    "trackId": 3,
+    "date": "2024-01-19T19:00:00",
+    "group": "Pro",
+    "weather": {
+      "practice1": {
+        "q1": {"temperature": 25, "humidity": 60, "rain": 0},
+        "q2": {"temperature": 26, "humidity": 58, "rain": 0}
+      }
+    }
+  }
+}
+```
+
 ### `next_season_calendar.json`
-Next season calendar (when published by GPRO)
+Next season calendar (when published by GPRO) - same format as `gpro_calendar.json`
 
 ### `timezone-info.json`
 Timezone metadata for fuzzy search (downloaded from Geoapify)
