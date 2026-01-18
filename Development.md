@@ -80,17 +80,7 @@ Authorization: YOUR_GPRO_API_TOKEN
 ```
 
 **Response format:**
-```json
-{
-  "0": {
-    "season": 82,
-    "seasonRace": 1,
-    "track": "Australia",
-    "trackId": 3,
-    "quali_close": "2024-01-18 12:00:00"
-  }
-}
-```
+See: https://api.gpro.net/#tag/Season/operation/GetCalendar
 
 **Usage in code:**
 ```python
@@ -107,6 +97,9 @@ Used for detecting when qualification opens (runs after race completes).
 GET https://gpro.net/gb/backend/api/v2/office
 Authorization: YOUR_GPRO_API_TOKEN
 ```
+
+**Response format:**
+See: https://api.gpro.net/#tag/Manager-Resources/operation/Office
 
 **Usage in code:**
 ```python
@@ -126,16 +119,7 @@ Authorization: YOUR_GPRO_API_TOKEN
 ```
 
 **Response format:**
-```json
-{
-  "practice": {
-    "practice1": {
-      "q1": {"temperature": 25, "humidity": 60, "rain": 0},
-      "q2": {"temperature": 26, "humidity": 58, "rain": 0}
-    }
-  }
-}
-```
+See: https://api.gpro.net/#tag/Race-Preparation/operation/GetPracticeQ1
 
 **Usage in code:**
 ```python
