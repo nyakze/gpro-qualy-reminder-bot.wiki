@@ -1,0 +1,296 @@
+# Development
+
+## Architecture
+
+The bot uses Aiogram 3.x with a notification checker running in the background:
+
+### Components
+
+**Main Process:**
+- Telegram bot handlers and API polling
+- Command and callback routing
+- FSM state management for onboarding flows
+- Middleware for user profile auto-update
+
+**Checker Loop (Background Task):**
+- Monitors race times and sends notifications
+- Adaptive check intervals based on race proximity
+- Weather data fetching and caching
+- Error recovery and retry logic
+
+**FSM (Finite State Machine):**
+- In-memory state storage (no Redis required)
+- Handles onboarding flow (language → group → timezone)
+- Cleans up state after flow completion
+
+### Key Modules
+
+```
+bot.py                  → Entry point, dispatcher setup, middleware registration
+infra/
+  ├── logging.py        → Dual logging (console + JSON file)
+  ├── signals.py        → Shutdown & signal handlers (SIGTERM, SIGINT)
+  └── runner.py         → Notification checker with error recovery
+config.py               → Environment configuration validation
+gpro_calendar.py        → GPRO API integration, weather fetching, caching
+i18n_setup.py           → Fluent i18n middleware setup
+timezone_utils.py       → Timezone conversion, fuzzy search
+middleware/
+  └── user_profile.py   → Auto-update user profile on interactions
+handlers/
+  ├── commands.py       → User commands (/start, /status, /calendar)
+  ├── admin_commands.py → Admin commands (/update, /users, /weather, etc.)
+  ├── callbacks.py      → Button interaction handlers
+  ├── states.py         → FSM state handlers
+  └── onboarding.py     → New user onboarding flow
+notifications/
+  ├── user_data.py      → User data persistence with atomic writes
+  ├── validation.py     → Custom notification validation
+  ├── sender.py         → Notification sending functions
+  └── checker.py        → Main notification loop
+utils.py                → Shared helpers (flags, formatting)
+locales/                → i18n translations (12 languages)
+```
+
+### Data Flow
+
+```
+GPRO API → gpro_calendar.py → race_calendar (in-memory)
+                                    ↓
+                           gpro_calendar.json (cache)
+
+Telegram → Handlers → Middleware → FSM/Database
+                                    ↓
+                           users_data.json (persistent)
+
+Checker Loop → Sender → Bot API → Notifications
+```
+
+## Adding Features
+
+### Add New Command
+
+1. Open `handlers/commands.py`
+2. Create handler with decorator:
+```python
+@router.message(Command("mycommand"))
+async def cmd_mycommand(message: Message, state: FSMContext, i18n: I18nContext):
+    await state.clear()
+    # Your logic here
+    await message.answer("Response message", parse_mode="HTML")
+```
+3. Router is already registered in `bot.py`
+
+### Add New Callback Handler
+
+1. Open `handlers/callbacks.py`
+2. Create handler with filter:
+```python
+@router.callback_query(F.data.startswith("myprefix_"))
+async def callback_myaction(callback_query: CallbackQuery, state: FSMContext, i18n: I18nContext):
+    await callback_query.answer()
+    # Your logic here
+    await callback_query.message.edit_text("Updated message")
+```
+
+### Add New Notification Type
+
+1. Update `notifications/checker.py`:
+   - Add timing logic for when to trigger
+   - Add to check loop
+
+2. Update `notifications/sender.py`:
+   - Create message formatting function
+   - Add send logic
+
+3. Update `locales/*/messages.ftl`:
+   - Add translation keys for notification text
+
+### Add New Settings Option
+
+1. Open `handlers/callbacks/settings.py`
+2. Add button to settings keyboard
+3. Create callback handler
+4. Update user data schema if needed
+
+## Code Style Guidelines
+
+### Imports
+```python
+# Stdlib
+import logging
+from datetime import datetime
+
+# Third-party
+from aiogram.types import Message
+from aiogram_i18n import I18nContext
+
+# Local
+from gpro_calendar import race_calendar
+from handlers import router
+```
+
+### Type Hints
+```python
+def format_user_link(user_id: int, username: str | None, first_name: str | None) -> str:
+    ...
+
+async def cmd_status(message: Message, bot, state: FSMContext, i18n: I18nContext) -> None:
+    ...
+```
+
+### Error Handling
+```python
+try:
+    result = await some_api_call()
+except SpecificError as e:
+    logger.error(f"API error: {e}")
+    await message.answer("Error message")
+```
+
+### Logging
+```python
+# Structured logging
+log_structured(logging.INFO, "notification sent", user_id=user_id, race_id=race_id)
+
+# Simple logging
+logger.info(f"User {user_id} registered")
+logger.error(f"Failed to send notification: {e}")
+```
+
+## Testing
+
+### Manual Testing
+
+```bash
+# Run bot in verbose mode
+python bot.py -v
+
+# Test notification (admin only)
+/notify
+
+# Test weather fetch (admin only)
+/weather
+
+# Test calendar update (admin only)
+/update
+```
+
+### Test Notification Timing
+
+```bash
+# Check checker activity
+tail -f gpro_bot.log | grep "check\|notification"
+
+# Force specific race test
+# Edit gpro_calendar.json to set test times
+# Restart bot to load changes
+```
+
+### Test Timezone Search
+
+```python
+# In Python REPL
+from timezone_utils import search_timezone
+search_timezone("london")
+search_timezone("UTC+3")
+search_timezone("EST")
+```
+
+## Debugging
+
+### Inspect User Data
+```bash
+# View specific user
+cat users_data.json | jq 'to_entries | .[] | select(.key == "USER_ID")'
+
+# View all users
+cat users_data.json | jq '. | length'
+cat users_data.json | jq 'keys'
+
+# Count by timezone
+cat users_data.json | jq '. | group_by(.timezone) | map({tz: .[0].timezone, count: length})'
+```
+
+### Inspect Calendar Data
+```bash
+# View all races
+cat gpro_calendar.json | jq
+
+# View specific race
+cat gpro_calendar.json | jq '."1"'
+
+# View race with weather
+cat gpro_calendar.json | jq '."1" | .weather'
+```
+
+### Check Notification History
+```bash
+# View notification history (if saved)
+cat notify_history.json | jq
+```
+
+## Common Patterns
+
+### Build Inline Keyboard
+```python
+keyboard = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [InlineKeyboardButton(text="Option 1", callback_data="opt1")],
+        [InlineKeyboardButton(text="Option 2", callback_data="opt2")],
+    ]
+)
+await message.answer("Choose:", reply_markup=keyboard)
+```
+
+### Send Notification to User
+```python
+from notifications import send_quali_notification
+await send_quali_notification(bot, user_id, race_id, race_data, "48h", i18n)
+```
+
+### Get User Data
+```python
+from notifications import get_user_status
+status, was_new = get_user_status(user_id)
+```
+
+### Update User Data
+```python
+from notifications import save_users_data, users_data
+users_data[user_id]["setting"] = value
+save_users_data()
+```
+
+### Format Race Time
+```python
+from utils import format_race_time
+local_time = format_race_time(race_data["quali_close"], user_timezone)
+```
+
+## Deployment Notes
+
+### Environment Variables
+Required `.env` variables:
+- `TELEGRAM_BOT_TOKEN` - From @botfather
+- `GPRO_API_TOKEN` - From https://app.gpro.net/apiaccess
+- `ADMIN_USER_ID` - Your Telegram ID (comma-separated for multiple)
+
+### Systemd Service
+See README for systemd service configuration.
+
+### Log Rotation
+Settings in `infra/logging.py`:
+- `LOG_MAX_BYTES = 1 * 1024 * 1024` (1 MB per file)
+- `LOG_BACKUP_COUNT = 5` (5 rotating files)
+
+### No Redis Required
+The bot uses in-memory FSM storage. No Redis installation needed.
+
+## Contributing
+
+1. Follow code style guidelines (use `black` and `ruff`)
+2. Add type hints to new functions
+3. Log appropriately (INFO for normal ops, ERROR for failures)
+4. Test changes thoroughly
+5. Update translations if UI changes

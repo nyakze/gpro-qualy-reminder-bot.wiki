@@ -1,0 +1,444 @@
+# Self-hosting Guide
+
+## Quick Start
+
+```bash
+git clone https://github.com/nyakze/gpro-qualy-reminder-bot.git
+cd gpro-qualy-reminder-bot
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env with TELEGRAM_BOT_TOKEN, GPRO_API_TOKEN, and ADMIN_USER_ID
+python bot.py
+```
+
+## Tech Stack
+
+- Python 3.12+ with Aiogram 3.x
+- GPRO API (authentication required)
+- `python-dotenv` for `TELEGRAM_BOT_TOKEN`
+- `zoneinfo` (built-in) for timezone handling with automatic DST
+- `rapidfuzz` for fuzzy timezone search
+- `asyncio` for concurrent notifications
+
+## Configuration
+
+**.env** (create from `.env.example`):
+```env
+TELEGRAM_BOT_TOKEN=your_bot_token_here # get it from @botfather
+GPRO_API_TOKEN=your_gpro_api_token # get it here https://app.gpro.net/apiaccess
+ADMIN_USER_ID=your_telegram_id # to use admin commands
+```
+
+## File Structure
+
+```
+gpro-qualy-reminder-bot/
+├── bot.py                      # Main Aiogram bot entry point
+├── config.py                   # Environment configuration
+├── infra/                      # Bot infrastructure (logging, signals, runner)
+│   ├── __init__.py
+│   ├── logging.py              # JSON logging setup
+│   ├── signals.py              # Shutdown & signal handlers
+│   └── runner.py               # Notification checker with recovery
+├── gpro_calendar.py            # GPRO API integration & caching
+├── i18n_setup.py               # i18n middleware setup
+├── utils.py                    # Shared utilities (flags, formatting)
+├── timezone_utils.py           # Timezone conversion & search
+├── AGENTS.md                   # Architecture docs for AI assistance
+├── middleware/                 # Aiogram middleware
+│   └── user_profile.py         # Auto-update user profile on interactions
+├── handlers/                   # Command & callback handlers
+│   ├── __init__.py            # Router initialization
+│   ├── commands.py            # User commands (/start, /status, /calendar, /notify)
+│   ├── admin_commands.py      # Admin commands (/update, /users, /weather, etc.)
+│   ├── callbacks.py           # Button interaction handlers
+│   ├── states.py              # FSM state handlers
+│   └── onboarding.py          # New user onboarding flow
+├── notifications/              # Notification system
+│   ├── __init__.py            # Module exports
+│   ├── user_data.py           # User data persistence
+│   ├── validation.py          # Custom notification validation
+│   ├── sender.py              # Notification sending functions
+│   └── checker.py             # Main notification loop
+├── locales/                    # i18n translations (12 languages)
+│   └── {gb,ru,br,it,es,fr,nl,bg,cz,in,ua,pt}/messages.ftl
+├── requirements.txt            # Python dependencies
+├── .env.example               # Rename to .env and fill in your data
+├── timezone-info.json         # Timezone metadata (auto-downloaded)
+├── users_data.json            # User settings (auto-generated)
+├── gpro_calendar.json         # Current season calendar cache (auto-generated)
+├── next_season_calendar.json  # Next season calendar cache (auto-generated)
+├── notify_history.json        # Notification history (auto-generated)
+└── .gitignore                 # Git ignore rules
+```
+
+## Deployment (Ubuntu/Systemd)
+
+```bash
+sudo tee /etc/systemd/system/gpro.service > /dev/null <<EOF
+[Unit]
+Description=GPRO Telegram Bot
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/gpro-qualy-reminder-bot
+Environment=PATH=/home/ubuntu/gpro-qualy-reminder-bot/venv/bin
+ExecStart=/home/ubuntu/gpro/venv/bin/python bot.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable gpro
+sudo systemctl start gpro
+sudo journalctl -u gpro -f --output=cat
+```
+
+## Development
+
+### Environment Setup
+
+```bash
+python -m venv venv
+source venv/bin/activate
+cp .env.example .env
+pip install -r requirements.txt
+```
+
+### Running the Bot
+
+```bash
+# Run bot (main entry point)
+python bot.py
+
+# Run with debug logging
+python bot.py -v
+
+# Kill existing process
+pkill -f bot.py
+
+# Check if bot is running
+pgrep -f bot.py
+ps aux | grep bot.py
+
+# Format and lint
+black .
+ruff check --fix .
+
+# View logs
+tail -f gpro_bot.log
+journalctl -u gpro -f --output=cat  # if deployed
+```
+
+### Admin Commands (in Telegram bot)
+
+```bash
+/update        # Update calendar
+/update soft   # Soft update (preserve user quali status)
+/updatetz      # Update timezone data
+/weather       # Fetch weather
+/weather force # Force weather refresh
+/users         # List users
+/user USER_ID  # View user details
+/userstats     # User statistics
+/deleteuser ID # Delete user
+/welcomealert  # Toggle new user notifications
+```
+
+### Testing Commands
+
+```bash
+/notify        # Send test notification (any user can use for testing)
+```
+
+**Note:** No automated test suite exists in this project.
+
+## Data Files
+
+The bot creates several JSON files for storing data:
+
+### `users_data.json`
+Contains all user settings and preferences:
+- User ID (key)
+- Language settings (ui_lang, gpro_lang)
+- Timezone
+- Group number
+- Website mode (classic/app)
+- Notification preferences
+- Custom notification times
+- Active snoozes
+- Qualification completion status
+
+**File format:**
+```json
+{
+  "123456789": {
+    "ui_lang": "gb",
+    "gpro_lang": "gb",
+    "timezone": "Europe/London",
+    "group": "42",
+    "website_mode": "classic",
+    "notifications": {
+      "72h": true,
+      "48h": true,
+      "24h": true,
+      "2h": true,
+      "10min": true
+    },
+    "custom_notifications": [
+      {"hours_before": 20, "enabled": true}
+    ],
+    "active_snoozes": {...},
+    "completed_quali": 5
+  }
+}
+```
+
+### `gpro_calendar.json`
+Current season race calendar cache:
+- Race data for all 17 races
+- Qualifying close times
+- Weather forecasts (when available)
+- Track information
+
+### `next_season_calendar.json`
+Next season calendar (when published by GPRO)
+
+### `timezone-info.json`
+Timezone metadata for fuzzy search (downloaded from Geoapify)
+- IANA timezone identifiers
+- City names in multiple languages
+- UTC offset rules
+
+**Note:** This file should be committed to the repository for offline functionality.
+
+## Backup Recommendations
+
+### Automated Backups
+Set up a cron job to backup data files regularly:
+
+```bash
+# Backup daily at 2 AM
+0 2 * * * tar -czf /backups/gpro-bot-$(date +\%Y\%m\%d).tar.gz /home/ubuntu/gpro-qualy-reminder-bot/*.json
+```
+
+### Manual Backup
+```bash
+# Backup all data files
+cp users_data.json users_data.json.backup
+cp gpro_calendar.json gpro_calendar.json.backup
+cp next_season_calendar.json next_season_calendar.json.backup
+```
+
+### Cloud Backup
+Consider syncing backup files to cloud storage:
+- AWS S3 / Backblaze B2
+- Google Drive / Dropbox
+- Your backup server
+
+## Troubleshooting
+
+### Bot Won't Start
+
+**Error: `ModuleNotFoundError` or `ImportError`**
+```bash
+# Solution: Install dependencies
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**Error: `TELEGRAM_BOT_TOKEN not found`**
+```bash
+# Solution: Create .env file
+cp .env.example .env
+# Edit .env with your tokens
+nano .env
+```
+
+**Error: Bot doesn't respond**
+```bash
+# Check if bot is running
+ps aux | grep bot.py
+
+# Check logs
+tail -f gpro_bot.log
+
+# Restart bot
+pkill -f bot.py
+python bot.py
+```
+
+### Notifications Not Sending
+
+**Check if notification checker is running:**
+```bash
+# Look for checker activity in logs
+tail -f gpro_bot.log | grep -i "check\|notification"
+```
+
+**Verify user notification settings:**
+```bash
+# Check user data
+cat users_data.json | jq 'to_entries | .[] | select(.key == "USER_ID")'
+```
+
+**Check race calendar:**
+```bash
+# Verify calendar data exists
+cat gpro_calendar.json | jq '. | length'
+```
+
+### Weather Not Fetching
+
+**Test weather fetch:**
+```bash
+# Send /weather command in Telegram (admin only)
+# Or check logs for weather errors
+tail -f gpro_bot.log | grep -i "weather"
+```
+
+**Verify GPRO API token:**
+```bash
+# Check .env file
+cat .env | grep GPRO_API_TOKEN
+```
+
+### Timezone Search Not Working
+
+**Update timezone data:**
+```bash
+# Send /updatetz command in Telegram (admin only)
+# Or manually run
+python -c "from timezone_utils import download_timezone_data, load_timezone_search_index; import asyncio; asyncio.run(download_timezone_data()); load_timezone_search_index()"
+```
+
+### High Memory Usage
+
+**Restart bot:**
+```bash
+pkill -f bot.py
+python bot.py
+```
+
+**Check user count:**
+```bash
+cat users_data.json | jq '. | length'
+```
+
+### Race Calendar Outdated
+
+**Update calendar:**
+```bash
+# Send /update command in Telegram (admin only)
+# Or check if API token is valid
+curl -H "Authorization: YOUR_TOKEN" https://gpro.net/gb/backend/api/v2/Calendar
+```
+
+## Updating Calendar and Timezone Data
+
+### Calendar Updates
+```bash
+# Via Telegram (recommended)
+/update          # Update calendar
+/update soft     # Soft update (preserve user quali status)
+```
+
+### Timezone Data
+```bash
+# Via Telegram
+/updatetz        # Download and rebuild timezone search index
+```
+
+### Manual Updates
+```python
+# In Python REPL
+import asyncio
+from gpro_calendar import update_calendar
+asyncio.run(update_calendar())
+
+from timezone_utils import download_timezone_data, load_timezone_search_index
+asyncio.run(download_timezone_data())
+load_timezone_search_index()
+```
+
+## Monitoring
+
+### Health Check Script
+```bash
+#!/bin/bash
+# gpro-healthcheck.sh
+
+# Check if bot process is running
+if pgrep -f "bot.py" > /dev/null; then
+    echo "✅ Bot process running"
+else
+    echo "❌ Bot process NOT running"
+    exit 1
+fi
+
+# Check log file
+if [ -f "gpro_bot.log" ]; then
+    echo "✅ Log file exists"
+    echo "📊 Log size: $(du -h gpro_bot.log | cut -f1)"
+else
+    echo "❌ Log file missing"
+fi
+
+# Check data files
+for file in users_data.json gpro_calendar.json; do
+    if [ -f "$file" ]; then
+        echo "✅ $file exists ($(du -h $file | cut -f1))"
+    else
+        echo "❌ $file missing"
+    fi
+done
+```
+
+### View Recent Activity
+```bash
+# Recent notifications
+tail -f gpro_bot.log | grep "notification sent"
+
+# New users
+tail -f gpro_bot.log | grep "NEW user"
+
+# Errors
+tail -f gpro_bot.log | grep "\[ERR\]"
+```
+
+## Logging
+
+The bot uses dual logging:
+- **Console**: Human-readable colored output with timestamps
+- **File**: JSON format for parsing/analysis
+
+```bash
+python bot.py           # INFO level and above in console
+python bot.py -v        # DEBUG level and above in console
+```
+
+Console output example:
+```
+╔════════════════════════════════════════════════════════╗
+║                 GPRO Bot - Starting...                 ║
+╠════════════════════════════════════════════════════════╣
+║           Users:   4 │ Races: 17 │ Admins:  2          ║
+║            Timezones:598 │ i18n: 12 languages          ║
+╚════════════════════════════════════════════════════════╝
+
+📊 Log file: /home/ubuntu/gproa/gpro_bot.log (0.1 MB)
+📊 Log rotation: 1 MB per file, 5 backups
+
+[18:10:00] [INF] Starting GPRO Bot
+[18:10:00] [WRN] Timezone search index not available
+[18:10:00] [ERR] Failed to send notification to user 12345: timeout
+```
+
+Log rotation settings are defined in `infra/logging.py`:
+- `LOG_MAX_BYTES`: 1 MB
+- `LOG_BACKUP_COUNT`: 5 files
