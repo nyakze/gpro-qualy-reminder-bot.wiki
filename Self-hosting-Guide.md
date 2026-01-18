@@ -179,16 +179,23 @@ Contains all user settings and preferences:
 {
   "123456789": {
     "ui_lang": "gb",
-    "gpro_lang": "gb",
+    "gpro_lang": "pi",
     "timezone": "Europe/London",
-    "group": "42",
+    "group": "R42",
     "website_mode": "classic",
     "notifications": {
       "72h": true,
       "48h": true,
       "24h": true,
       "2h": true,
-      "10min": true
+      "10min": true,
+      "opens_soon": true,
+      "quali_results": true,
+      "race_replay": true,
+      "race_live": true,
+      "race_results": true,
+      "new_season_reminder": true
+
     },
     "custom_notifications": [
       {"hours_before": 20, "enabled": true}
