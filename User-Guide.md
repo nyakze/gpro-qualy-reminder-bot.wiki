@@ -117,11 +117,11 @@ Set your GPRO group to get personalized race/replay links:
 1. Go to `/settings`
 2. Tap **"👥 Group"**
 3. Enter your group in GPRO format:
+   - **E** for Elite
    - **M** for Master (e.g., M1)
    - **P** for Pro/Amateur (e.g., P3, P12)
    - **A** for Amateur (e.g., A2, A45)
    - **R** for Rookie (e.g., R63, R174)
-   - **E** for Elite
 4. Links in notifications will now include your group
 
 ## Timezone Settings
@@ -132,6 +132,6 @@ Set your timezone to see race times in your local time:
 2. Tap **"⏰ Timezone"**
 3. Enter a timezone (supports fuzzy search):
    - City name: `London`, `New York`, `Tokyo`
-    - UTC offset: `UTC+3`, `UTC-4`, `+5` `GMT-9`
+    - UTC offset: `UTC+3`, `UTC-4`, `+5`, `GMT-9`
    - Abbreviation: `EST`, `CET`, `IST`
 4. The bot will show race times in your local time with automatic DST handling
