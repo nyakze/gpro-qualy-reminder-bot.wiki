@@ -1,6 +1,6 @@
 # Self-hosting Guide
 
-## Quick Start
+## Self-hosting Quick Start
 
 ```bash
 git clone https://github.com/nyakze/gpro-qualy-reminder-bot.git

@@ -66,6 +66,102 @@ Telegram → Handlers → Middleware → FSM/Database
 Checker Loop → Sender → Bot API → Notifications
 ```
 
+## API Integration
+
+The bot uses GPRO's backend APIs to fetch calendar, office, and practice data:
+
+### GPRO Calendar API
+
+Fetches race calendar data including race dates, track information, and qualifying close times.
+
+```http
+GET https://gpro.net/gb/backend/api/v2/Calendar
+Authorization: YOUR_GPRO_API_TOKEN
+```
+
+**Response format:**
+```json
+{
+  "0": {
+    "season": 82,
+    "seasonRace": 1,
+    "track": "Australia",
+    "trackId": 3,
+    "quali_close": "2024-01-18 12:00:00"
+  }
+}
+```
+
+**Usage in code:**
+```python
+from gpro_calendar import fetch_calendar_from_api
+
+calendar_data = await fetch_calendar_from_api()
+```
+
+### GPRO Office API
+
+Used for detecting when qualification opens (runs after race completes).
+
+```http
+GET https://gpro.net/gb/backend/api/v2/office
+Authorization: YOUR_GPRO_API_TOKEN
+```
+
+**Usage in code:**
+```python
+from gpro_calendar import fetch_office_from_api
+
+office_data = await fetch_office_from_api()
+# Check if quali is open for current race
+```
+
+### GPRO Practice API
+
+Fetches weather forecast data for upcoming race.
+
+```http
+GET https://gpro.net/gb/backend/api/v2/Practice
+Authorization: YOUR_GPRO_API_TOKEN
+```
+
+**Response format:**
+```json
+{
+  "practice": {
+    "practice1": {
+      "q1": {"temperature": 25, "humidity": 60, "rain": 0},
+      "q2": {"temperature": 26, "humidity": 58, "rain": 0}
+    }
+  }
+}
+```
+
+**Usage in code:**
+```python
+from gpro_calendar import fetch_weather_from_api
+
+weather_data = await fetch_weather_from_api(race_id)
+if weather_data:
+    # Store in race_calendar for later use
+    race_calendar[race_id]["weather"] = weather_data
+```
+
+### Caching
+
+- **Calendar data**: Cached in `gpro_calendar.json` and `next_season_calendar.json`
+- **Weather data**: Cached in memory within `race_calendar` dict
+- **Cache invalidation**: Manual via `/update` and `/updatetz` commands
+
+### API Token Configuration
+
+Required in `.env` file:
+```env
+GPRO_API_TOKEN=your_token_here
+```
+
+Get your token at: https://app.gpro.net/apiaccess
+
 ## Adding Features
 
 ### Add New Command
@@ -167,9 +263,6 @@ logger.error(f"Failed to send notification: {e}")
 python bot.py -v
 
 # Test notification (admin only)
-/notify
-
-# Test weather fetch (admin only)
 /weather
 
 # Test calendar update (admin only)
@@ -277,7 +370,7 @@ Required `.env` variables:
 - `ADMIN_USER_ID` - Your Telegram ID (comma-separated for multiple)
 
 ### Systemd Service
-See README for systemd service configuration.
+See Self-hosting Guide for systemd service configuration.
 
 ### Log Rotation
 Settings in `infra/logging.py`:
