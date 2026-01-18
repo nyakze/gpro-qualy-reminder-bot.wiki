@@ -209,19 +209,45 @@ Current season race calendar cache:
 **File format:**
 ```json
 {
-  "1": {
-    "quali_close": "2024-01-18T12:00:00",
-    "track": "Australia",
-    "trackId": 3,
-    "date": "2024-01-19T19:00:00",
+ "1": {
+    "quali_close": "2026-01-17T17:30:00",
+    "track": "Barcelona GP (Spain)",
+    "date": "2026-01-17T19:00:00",
     "group": "Pro",
     "weather": {
-      "practice1": {
-        "q1": {"temperature": 25, "humidity": 60, "rain": 0},
-        "q2": {"temperature": 26, "humidity": 58, "rain": 0}
-      }
+      "q1Weather": "Cloudy",
+      "q1WeatherTransl": "Cloudy",
+      "q1Temp": 44,
+      "q1Hum": 71,
+      "q2Weather": "Partially Cloudy",
+      "q2WeatherTransl": "Partially cloudy",
+      "q2Temp": 44,
+      "q2Hum": 62,
+      "raceQ1TempLow": 44,
+      "raceQ1TempHigh": 49,
+      "raceQ1HumLow": 61,
+      "raceQ1HumHigh": 70,
+      "raceQ1RainPLow": 0,
+      "raceQ1RainPHigh": 0,
+      "raceQ2TempLow": 45,
+      "raceQ2TempHigh": 48,
+      "raceQ2HumLow": 59,
+      "raceQ2HumHigh": 66,
+      "raceQ2RainPLow": 10,
+      "raceQ2RainPHigh": 20,
+      "raceQ3TempLow": 44,
+      "raceQ3TempHigh": 48,
+      "raceQ3HumLow": 56,
+      "raceQ3HumHigh": 64,
+      "raceQ3RainPLow": 0,
+      "raceQ3RainPHigh": 0,
+      "raceQ4TempLow": 43,
+      "raceQ4TempHigh": 47,
+      "raceQ4HumLow": 55,
+      "raceQ4HumHigh": 62,
+      "raceQ4RainPLow": 20,
+      "raceQ4RainPHigh": 40
     }
-  }
 }
 ```
 
