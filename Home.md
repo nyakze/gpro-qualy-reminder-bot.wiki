@@ -15,7 +15,7 @@ Welcome to the GPRO Bot documentation!
 GPRO Bot is a Telegram bot for Grand Prix Racing Online players that sends automatic qualification deadline notifications.
 
 **Key features:**
-- 🔔 Automatic qualifying notifications (72h, 48h, 24h, 2h, 10min before closes)
+- 🔔 Automatic qualifying notifications (3d, 2d, 1d, 2h, 10min before closes)
 - ⏰ Snooze notifications to postpone reminders
 - 🌤 Weather forecasts when qualifying opens
 - 🏁 Race live and replay notifications
