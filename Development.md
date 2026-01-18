@@ -80,6 +80,7 @@ Authorization: YOUR_GPRO_API_TOKEN
 ```
 
 **Response format:**
+
 See: https://api.gpro.net/#tag/Season/operation/GetCalendar
 
 **Usage in code:**
@@ -99,6 +100,7 @@ Authorization: YOUR_GPRO_API_TOKEN
 ```
 
 **Response format:**
+
 See: https://api.gpro.net/#tag/Manager-Resources/operation/Office
 
 **Usage in code:**
@@ -119,6 +121,7 @@ Authorization: YOUR_GPRO_API_TOKEN
 ```
 
 **Response format:**
+
 See: https://api.gpro.net/#tag/Race-Preparation/operation/GetPracticeQ1
 
 **Usage in code:**
