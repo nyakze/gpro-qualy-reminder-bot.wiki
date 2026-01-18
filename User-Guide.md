@@ -116,7 +116,12 @@ Set your GPRO group to get personalized race/replay links:
 
 1. Go to `/settings`
 2. Tap **"👥 Group"**
-3. Enter your group number (e.g., 42)
+3. Enter your group in GPRO format:
+   - **M** for Master (e.g., M1, M42)
+   - **P** for Pro/Amateur (e.g., P3, P12)
+   - **A** for Amateur (e.g., A2, A9)
+   - **R** for Rookie (e.g., R1, R5)
+   - **E** for no group (elite)
 4. Links in notifications will now include your group
 
 ## Timezone Settings
