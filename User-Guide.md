@@ -18,7 +18,7 @@ The bot automatically sends notifications for GPRO qualification deadlines:
 When qualifying opens, the bot automatically fetches weather data for:
 - Practice / Q1
 - Q2 / Start
-- Race quarters (Q1, Q2, Q3, Q4)
+- Race quarters (RaceQ1, RaceQ2, RaceQ3, RaceQ4)
 
 The weather data is cached to minimize API calls.
 
