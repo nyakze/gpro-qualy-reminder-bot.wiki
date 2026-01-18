@@ -132,6 +132,6 @@ Set your timezone to see race times in your local time:
 2. Tap **"⏰ Timezone"**
 3. Enter a timezone (supports fuzzy search):
    - City name: `London`, `New York`, `Tokyo`
-    - UTC offset: `UTC+3`, `UTC-4`, `UTC+5`
+    - UTC offset: `UTC+3`, `UTC-4`, `+5` `GMT-9`
    - Abbreviation: `EST`, `CET`, `IST`
 4. The bot will show race times in your local time with automatic DST handling
