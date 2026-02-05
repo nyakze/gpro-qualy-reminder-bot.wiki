@@ -37,16 +37,16 @@ ADMIN_USER_ID=your_telegram_id # to use admin commands
 gpro-qualy-reminder-bot/
 ├── bot.py                      # Main Aiogram bot entry point
 ├── config.py                   # Environment configuration
+├── i18n_setup.py               # i18n middleware setup
+├── utils.py                    # Shared utilities (flags, formatting)
+├── gpro_calendar.py            # GPRO API integration & caching
+├── timezone_utils.py           # Timezone conversion & search
+├── AGENTS.md                   # Architecture docs for AI assistance
 ├── infra/                      # Bot infrastructure (logging, signals, runner)
 │   ├── __init__.py
 │   ├── logging.py              # JSON logging setup
 │   ├── signals.py              # Shutdown & signal handlers
 │   └── runner.py               # Notification checker with recovery
-├── gpro_calendar.py            # GPRO API integration & caching
-├── i18n_setup.py               # i18n middleware setup
-├── utils.py                    # Shared utilities (flags, formatting)
-├── timezone_utils.py           # Timezone conversion & search
-├── AGENTS.md                   # Architecture docs for AI assistance
 ├── middleware/                 # Aiogram middleware
 │   └── user_profile.py         # Auto-update user profile on interactions
 ├── handlers/                   # Command & callback handlers
@@ -61,7 +61,13 @@ gpro-qualy-reminder-bot/
 │   ├── user_data.py           # User data persistence
 │   ├── validation.py          # Custom notification validation
 │   ├── sender.py              # Notification sending functions
-│   └── checker.py             # Main notification loop
+│   ├── checker.py             # Main notification loop
+│   ├── history.py             # Notification history management
+│   ├── timing.py              # Check intervals and timing utilities
+│   ├── users/                 # User data management
+│   ├── checks/                # Individual notification check functions
+│   ├── senders/               # Notification sending functions
+│   └── utils/                 # Notification utilities
 ├── locales/                    # i18n translations (12 languages)
 │   └── {gb,ru,br,it,es,fr,nl,bg,cz,in,ua,pt}/messages.ftl
 ├── requirements.txt            # Python dependencies

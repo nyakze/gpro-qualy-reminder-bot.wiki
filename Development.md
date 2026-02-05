@@ -26,30 +26,67 @@ The bot uses Aiogram 3.x with a notification checker running in the background:
 ### Key Modules
 
 ```
-bot.py                  → Entry point, dispatcher setup, middleware registration
-infra/
-  ├── logging.py        → Dual logging (console + JSON file)
-  ├── signals.py        → Shutdown & signal handlers (SIGTERM, SIGINT)
+bot.py                  → Main application entry point
+config.py               → Environment configuration and validation
+i18n_setup.py           → Internationalization setup with Fluent
+utils.py                → Shared utility functions
+
+gpro_calendar.py        → GPRO API integration and calendar management
+  → Fetches race calendar, office data, and weather
+  → Caches data in JSON files
+  → Handles API authentication and error recovery
+
+timezone_utils.py       → Timezone conversion and fuzzy search
+  → Supports city names, abbreviations, and UTC offsets
+  → Handles automatic DST changes
+  → Uses Geoapify timezone metadata
+
+infra/                  → Infrastructure components
+  └── __init__.py
   └── runner.py         → Notification checker with error recovery
-config.py               → Environment configuration validation
-gpro_calendar.py        → GPRO API integration, weather fetching, caching
-i18n_setup.py           → Fluent i18n middleware setup
-timezone_utils.py       → Timezone conversion, fuzzy search
-middleware/
+  └── signals.py        → Graceful shutdown signal handlers
+  └── logging.py        → Structured logging (console + JSON)
+
+middleware/             → Aiogram middleware
   └── user_profile.py   → Auto-update user profile on interactions
-handlers/
-  ├── commands.py       → User commands (/start, /status, /calendar)
-  ├── admin_commands.py → Admin commands (/update, /users, /weather, etc.)
-  ├── callbacks.py      → Button interaction handlers
-  ├── states.py         → FSM state handlers
+
+handlers/               → Command and callback handlers
+  └── __init__.py       → Router setup and module imports
+  └── commands.py       → User commands (/start, /status, /calendar, /next, /settings)
+  └── admin_commands.py → Admin commands (/update, /users, /weather, /updatetz, etc.)
   └── onboarding.py     → New user onboarding flow
-notifications/
-  ├── user_data.py      → User data persistence with atomic writes
-  ├── validation.py     → Custom notification validation
-  ├── sender.py         → Notification sending functions
-  └── checker.py        → Main notification loop
-utils.py                → Shared helpers (flags, formatting)
+  └── states.py         → FSM states for onboarding
+  └── callbacks/        → Callback query handlers
+      └── __init__.py
+      └── main_menu.py      → Main menu interactions
+      └── notifications.py  → Notification preferences management
+      └── race_status.py    → Race status and weather interactions
+      └── settings.py       → Settings management
+
+notifications/          → Notification system
+  └── __init__.py       → Main module exports
+  └── checker.py        → Main notification checking loop
+  └── history.py        → Notification history management
+  └── timing.py         → Check intervals and timing utilities
+  └── validation.py     → Input validation for custom notifications
+  └── users/           → User data management
+  └── checks/          → Individual notification check functions
+  └── senders/         → Notification sending functions
+  └── utils/           → Notification utilities
+
 locales/                → i18n translations (12 languages)
+  └── gb/              → English (GB)
+  └── ru/              → Russian
+  └── br/              → Brazilian Portuguese
+  └── it/              → Italian
+  └── es/              → Spanish
+  └── fr/              → French
+  └── nl/              → Dutch
+  └── bg/              → Bulgarian
+  └── cz/              → Czech
+  └── in/              → Hindi
+  └── ua/              → Ukrainian
+  └── pt/              → Portuguese
 ```
 
 ### Data Flow
