@@ -87,6 +87,14 @@ locales/                → i18n translations (12 languages)
   └── in/              → Hindi
   └── ua/              → Ukrainian
   └── pt/              → Portuguese
+
+tests/                 → Pytest test suite (131 tests)
+  └── conftest.py      → Shared fixtures and configuration
+  └── test_calendar.py  → Calendar parsing and API handling tests
+  └── test_timezone_utils.py → Timezone and DST handling tests
+  └── test_timing.py   → Notification timing calculation tests
+  └── test_utils.py    → Utility function tests
+  └── test_validation.py → Input validation tests
 ```
 
 ### Data Flow
@@ -279,6 +287,120 @@ logger.error(f"Failed to send notification: {e}")
 ```
 
 ## Testing
+
+The project includes a comprehensive pytest test suite with **131 tests** covering all major functionality.
+
+### Test Organization
+
+```
+tests/
+├── conftest.py              # Pytest fixtures and configuration
+├── test_calendar.py         # Calendar parsing and API handling (30+ tests)
+├── test_timezone_utils.py  # Timezone and DST handling (30+ tests)
+├── test_timing.py          # Notification timing calculations (20+ tests)
+├── test_utils.py           # Utility functions (35+ tests)
+└── test_validation.py       # Input validation (35+ tests)
+```
+
+### Test Coverage
+
+| Module | Tests | Coverage |
+|--------|-------|----------|
+| `gpro_calendar.py` | 30+ | Date parsing, race time conversion, calendar serialization, season transitions |
+| `timezone_utils.py` | 30+ | Timezone validation, DST transitions, UTC offset parsing, fuzzy search |
+| `notifications/timing.py` | 20+ | Check intervals, API check timing, race calendar timing |
+| `utils.py` | 35+ | Country/flag formatting, group display, language mapping, user data serialization |
+| `notifications/validation.py` | 35+ | Group validation, time input parsing, custom notification validation |
+
+### Running Tests
+
+```bash
+# Run all tests
+python -m pytest tests/ -v
+
+# Run single test file
+python -m pytest tests/test_timezone_utils.py -v
+
+# Run single test class
+python -m pytest tests/test_validation.py::TestGroupValidation -v
+
+# Run single test
+python -m pytest tests/test_validation.py::TestGroupValidation::test_valid_elite_group -v
+
+# Run with coverage
+python -m pytest tests/ --cov=.
+
+# Run in background and watch
+python -m pytest tests/ -v --tb=short
+```
+
+### Test Fixtures
+
+The `conftest.py` provides shared fixtures:
+
+- `sample_race_calendar` - Mock race calendar with 2 races
+- `sample_user_data` - Mock user data with 2 users
+- `mock_api_response_races` - Mock GPRO API response
+- `summer_datetime` / `winter_datetime` - Datetimes for DST testing
+- `mock_timezone_search_index` - Mock timezone search data
+- `mock_i18n` - Mock i18n context
+
+### Test Categories
+
+#### Calendar Tests (`test_calendar.py`)
+- Date parsing (standard, ISO, month names, ordinals, placeholders)
+- Race time conversion (CET/CEST to UTC)
+- Calendar API response parsing
+- Season transition logic
+- JSON serialization
+
+#### Timezone Tests (`test_timezone_utils.py`)
+- Timezone name validation
+- DST transition handling (Northern/Southern hemisphere)
+- UTC offset parsing (positive, negative, half-hour)
+- Fuzzy timezone search (city names, abbreviations, translated names)
+- User timezone conversion
+
+#### Timing Tests (`test_timing.py`)
+- Normal/fast check intervals
+- API check timing constants
+- Time formatting until qualifying
+- Race calendar timing functions
+
+#### Utility Tests (`test_utils.py`)
+- Country code to flag emoji conversion
+- Track name flag formatting
+- Group display formatting
+- Language code mapping
+- User data serialization
+- DateTime formatting
+
+#### Validation Tests (`test_validation.py`)
+- Group validation (Elite, Master, Pro, Amateur, Rookie with number ranges)
+- Time input parsing (hours, minutes, days, combined, Russian, Portuguese, Spanish formats)
+- Custom notification hour validation
+
+### Writing New Tests
+
+```python
+"""Tests for new module"""
+
+import pytest
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+class TestNewFeature:
+    """Test class for new feature"""
+
+    def test_feature_behavior(self):
+        """Test specific behavior"""
+        from module import function
+
+        result = function(input)
+        assert result == expected
+```
 
 ### Manual Testing
 
