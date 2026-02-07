@@ -155,6 +155,7 @@ journalctl -u gpro -f --output=cat  # if deployed
 /userstats     # User statistics
 /deleteuser ID # Delete user
 /welcomealert  # Toggle new user notifications
+/backup        # Backup settings
 ```
 
 ### Testing Commands
