@@ -281,7 +281,7 @@ Timezone metadata for fuzzy search (downloaded from Geoapify)
 
 ### Dual Backup System
 The bot includes an automatic dual backup system:
-- **Telegram Backup**: Sends data files to configured Telegram channel
+- **Telegram Backup**: Sends data files to configured Telegram admin (has to be enabled using /backup)
 - **Classic Backup**: Creates local backup files on disk
 
 Backups are created automatically during calendar updates.
