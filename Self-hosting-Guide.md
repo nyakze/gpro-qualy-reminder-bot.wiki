@@ -329,7 +329,13 @@ Set up cron to backup data files externally instead of using internal backups:
 0 2 * * * tar -czf /backups/gpro-bot-$(date +\%Y\%m\%d).tar.gz /home/ubuntu/gpro-qualy-reminder-bot/*.json
 ```
 
-**Note:** Disable internal backups by setting `CLASSIC_BACKUP_ENABLED=false` in `.env` to prevent redundancy.
+To disable internal backups when using cron:
+```bash
+# Add to .env file:
+CLASSIC_BACKUP_ENABLED=false
+```
+
+This prevents redundancy with cron-based backups.
 
 ### Manual Backup
 ```bash
