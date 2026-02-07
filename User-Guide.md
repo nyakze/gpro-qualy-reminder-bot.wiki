@@ -38,7 +38,7 @@ You can set up to 2 custom notification times (20m to 70h before qualifying clos
 1. Go to `/settings` → **"🔔 Notifications"**
 2. Find **"Custom 1"** or **"Custom 2"**
 3. Tap it and enter the number of hours before qualifying
-4. Example: Enter `20` for 20 minutes before, or `48` for 48 hours before
+4. Example: Enter `20m` for 20 minutes before, or `40h` for 40 hours before
 
 ## Snooze Feature
 
