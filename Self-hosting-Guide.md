@@ -327,6 +327,8 @@ For daily Telegram backups, edit `infra/backup.py`:
 TELEGRAM_BACKUP_DAY = None  # Run every day
 ```
 
+Note: `TELEGRAM_BACKUP_DAY` can also be set in `.env` file.
+
 ### External Cron-Based Backups (Alternative)
 
 Set up cron to backup data files externally instead of using internal backups:
