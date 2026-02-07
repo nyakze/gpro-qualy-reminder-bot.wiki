@@ -314,12 +314,6 @@ CLASSIC_BACKUP_DAY = None  # Run every day
 # Or set to specific day: 0=Monday, 1=Tuesday, ..., 6=Sunday
 ```
 
-These values can also be set in `.env` file:
-```bash
-# In .env file:
-CLASSIC_BACKUP_DAY=None  # Daily classic backups
-TELEGRAM_BACKUP_DAY=None  # Daily telegram backups
-```
 
 For daily Telegram backups, edit `infra/backup.py`:
 ```python
@@ -327,7 +321,12 @@ For daily Telegram backups, edit `infra/backup.py`:
 TELEGRAM_BACKUP_DAY = None  # Run every day
 ```
 
-Note: `TELEGRAM_BACKUP_DAY` can also be set in `.env` file.
+These values can also be set in `.env` file:
+```bash
+# In .env file:
+CLASSIC_BACKUP_DAY=None  # Daily classic backups
+TELEGRAM_BACKUP_DAY=None  # Daily telegram backups
+```
 
 ### External Cron-Based Backups (Alternative)
 
