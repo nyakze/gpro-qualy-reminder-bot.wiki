@@ -326,6 +326,7 @@ These values can also be set in `.env` file:
 # In .env file:
 CLASSIC_BACKUP_DAY=None  # Daily classic backups
 TELEGRAM_BACKUP_DAY=None  # Daily telegram backups
+CLASSIC_BACKUP_ENABLED=true # Enable/disable classic backup
 ```
 
 ### External Cron-Based Backups (Alternative)
