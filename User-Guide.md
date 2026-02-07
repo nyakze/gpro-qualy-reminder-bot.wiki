@@ -10,9 +10,9 @@ The bot automatically sends notifications for GPRO qualification deadlines:
 - **1d before qualifying closes** - Final day reminder
 - **2h before qualifying closes** - Urgent reminder
 - **10min before qualifying closes** - Last chance reminder
-- **Qualifying opens** - Notification when qualification becomes available (2-3.5h after race)
+- **Qualifying opens** - Notification when qualification becomes available
 - **Race live** - Notification when the race goes live (6-minute window)
-- **Race replay** - Notification when race replay is available (1.5h after race starts)
+- **Race replay** - Notification when race replay is available
 - **Race results** - Notification when official results are available
 
 ### Weather Forecast
