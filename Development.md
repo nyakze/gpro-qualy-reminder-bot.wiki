@@ -49,6 +49,8 @@ infra/                  → Infrastructure components
 
 middleware/             → Aiogram middleware
   └── user_profile.py   → Auto-update user profile on interactions
+  └── rate_limit.py     → Rate limiting with progressive penalties
+  └── rate_limit.py     → Rate limiting with progressive penalties
 
 handlers/               → Command and callback handlers
   └── __init__.py       → Router setup and module imports
@@ -88,7 +90,7 @@ locales/                → i18n translations (12 languages)
   └── ua/              → Ukrainian
   └── pt/              → Portuguese
 
-tests/                 → Pytest test suite (131 tests)
+tests/                 → Pytest test suite (217 tests)
   └── conftest.py      → Shared fixtures and configuration
   └── test_calendar.py  → Calendar parsing and API handling tests
   └── test_timezone_utils.py → Timezone and DST handling tests
@@ -288,7 +290,7 @@ logger.error(f"Failed to send notification: {e}")
 
 ## Testing
 
-The project includes a comprehensive pytest test suite with **131 tests** covering all major functionality.
+The project includes a comprehensive pytest test suite with **217 tests** covering all major functionality.
 
 ### Test Organization
 
@@ -311,6 +313,10 @@ tests/
 | `notifications/timing.py` | 20+ | Check intervals, API check timing, race calendar timing |
 | `utils.py` | 35+ | Country/flag formatting, group display, language mapping, user data serialization |
 | `notifications/validation.py` | 35+ | Group validation, time input parsing, custom notification validation |
+| `test_history.py` | 15+ | Notification history, deduplication, 30-day retention |
+| `test_quali_checks.py` | 25+ | Qualification notification checks |
+| `test_race_checks.py` | 25+ | Race status and replay checks |
+| `test_user_notifications.py` | 25+ | User notification preferences and sending |
 
 ### Running Tests
 

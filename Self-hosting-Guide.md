@@ -48,7 +48,8 @@ gpro-qualy-reminder-bot/
 │   ├── signals.py              # Shutdown & signal handlers
 │   └── runner.py               # Notification checker with recovery
 ├── middleware/                 # Aiogram middleware
-│   └── user_profile.py         # Auto-update user profile on interactions
+│   ├── user_profile.py         # Auto-update user profile on interactions
+│   └── rate_limit.py           # Rate limiting with progressive penalties
 ├── handlers/                   # Command & callback handlers
 │   ├── __init__.py            # Router initialization
 │   ├── commands.py            # User commands (/start, /status, /calendar, /notify)
@@ -162,7 +163,7 @@ journalctl -u gpro -f --output=cat  # if deployed
 /notify        # Send test notification (any user can use for testing)
 ```
 
-**Note:** No automated test suite exists in this project.
+**Note:** The project includes 217 pytest tests covering all major functionality.
 
 ## Data Files
 
@@ -276,6 +277,13 @@ Timezone metadata for fuzzy search (downloaded from Geoapify)
 **Note:** This file should be committed to the repository for offline functionality.
 
 ## Backup Recommendations
+
+### Dual Backup System
+The bot includes an automatic dual backup system:
+- **Telegram Backup**: Sends data files to configured Telegram channel
+- **Classic Backup**: Creates local backup files on disk
+
+Backups are created automatically during calendar updates.
 
 ### Automated Backups
 Set up a cron job to backup data files regularly:
@@ -469,11 +477,16 @@ tail -f gpro_bot.log | grep "NEW user"
 tail -f gpro_bot.log | grep "\[ERR\]"
 ```
 
-## Logging
-
 The bot uses dual logging:
 - **Console**: Human-readable colored output with timestamps
 - **File**: JSON format for parsing/analysis
+
+### Rate Limiting
+The bot includes rate limiting middleware to prevent Telegram API rate limits:
+- Initial tier: 15 requests per minute
+- After exceeding: 10 requests per minute
+- After second violation: 5 requests per minute
+- State is persisted in `users_data.json`
 
 ```bash
 python bot.py           # INFO level and above in console

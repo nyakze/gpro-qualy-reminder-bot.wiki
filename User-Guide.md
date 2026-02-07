@@ -11,8 +11,9 @@ The bot automatically sends notifications for GPRO qualification deadlines:
 - **2h before qualifying closes** - Urgent reminder
 - **10min before qualifying closes** - Last chance reminder
 - **Qualifying opens** - Notification when qualification becomes available (2-3.5h after race)
-- **Race live** - Notification when the race goes live
-- **Race replay** - Notification when race replay is available
+- **Race live** - Notification when the race goes live (6-minute window)
+- **Race replay** - Notification when race replay is available (1.5h after race starts)
+- **Race results** - Notification when official results are available
 
 ### Weather Forecast
 When qualifying opens, the bot automatically fetches weather data for:
@@ -59,6 +60,7 @@ If you receive a notification but can't act on it immediately, you can snooze it
 - Snoozed notifications can be snoozed again
 - Each snooze creates a unique reminder
 - The bot checks for snooze timers more frequently when they're within 10 minutes
+- Snooze tolerance window: 120 seconds (notifications won't re-fire if sent within this window)
 
 ## Stop Notifications for a Race
 
