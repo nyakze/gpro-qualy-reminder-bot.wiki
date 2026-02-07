@@ -298,16 +298,15 @@ Each admin can enable/disable Telegram backups independently via `/backup` menu:
 - Backup is sent Sunday 2AM UTC to enabled admins
 
 #### Classic Backup Configuration
-Edit `config.py` to enable/disable or change classic backup parameters:
+Edit `infra/backup.py` to change classic backup parameters:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `CLASSIC_BACKUP_ENABLED` | `true` | Enable/disable classic backups |
 | `CLASSIC_BACKUP_DAY` | `3` (Thursday) | Day of week (0=Monday, 6=Sunday) |
 | `BACKUP_HOUR` | `2` AM | Hour of day in UTC (0-23) |
 | `CLASSIC_BACKUP_RETENTION_COUNT` | `4` | Number of backups to keep |
 
-To disable classic backups entirely, set `CLASSIC_BACKUP_ENABLED=false` in `config.py`.
+To enable/disable classic backups entirely, set `CLASSIC_BACKUP_ENABLED=false` (or `true`) in `.env`.
 
 To change classic backup to daily:
 ```python
@@ -331,13 +330,7 @@ Set up cron to backup data files externally instead of using internal backups:
 0 2 * * * tar -czf /backups/gpro-bot-$(date +\%Y\%m\%d).tar.gz /home/ubuntu/gpro-qualy-reminder-bot/*.json
 ```
 
-To disable internal backups when using cron:
-```bash
-# Add to .env file:
-CLASSIC_BACKUP_ENABLED=false
-```
-
-This prevents redundancy with cron-based backups.
+**Note:** Set `CLASSIC_BACKUP_ENABLED=false` in `.env` to disable internal backups when using cron (prevents redundancy).
 
 ### Manual Backup
 ```bash
