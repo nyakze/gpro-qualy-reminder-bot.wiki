@@ -181,6 +181,28 @@ if weather_data:
     race_calendar[race_id]["weather"] = weather_data
 ```
 
+### GPRO RaceReplay API
+
+Checks if a race has been calculated and replay is available (critical for season finale).
+
+```http
+GET https://gpro.net/gb/backend/api/v2/RaceReplay
+Authorization: YOUR_GPRO_API_TOKEN
+```
+
+**Response format:**
+
+See: https://api.gpro.net/#tag/Race/operation/GetRaceReplay
+
+**Usage in code:**
+```python
+from gpro_calendar import check_race_replay_api
+
+race_is_calculated = await check_race_replay_api(race_id)
+if race_is_calculated:
+    # Race replay is now available
+```
+
 ### Caching
 
 - **Calendar data**: Cached in `gpro_calendar.json` and `next_season_calendar.json`

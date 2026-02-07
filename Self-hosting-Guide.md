@@ -279,20 +279,63 @@ Timezone metadata for fuzzy search (downloaded from Geoapify)
 
 ## Backup Recommendations
 
+The bot includes an automatic dual backup system. Internal backups can be disabled via `CLASSIC_BACKUP_ENABLED=false` in config.py to prevent redundancy if you use external cron-based backups.
+
 ### Dual Backup System
+
 The bot includes an automatic dual backup system:
-- **Telegram Backup**: Sends data files to configured Telegram admin (has to be enabled using /backup)
-- **Classic Backup**: Creates local backup files on disk
+- **Telegram Backup**: Sends `users_data.json` to admins who enabled it (Sunday 2AM UTC)
+- **Classic Backup**: Creates local backup files in `backup/` folder (Thursday 2AM UTC)
 
-Backups are created automatically during calendar updates.
+Both backups only handle `users_data.json` (other files can be restored from API).
 
-### Automated Backups
-Set up a cron job to backup data files regularly:
+### Backup Configuration
+
+#### Telegram Backup (Per-Admin)
+Each admin can enable/disable Telegram backups independently via `/backup` menu:
+- Default: OFF for each admin
+- Enable with the "Telegram Backup: Enable" button in `/backup` menu
+- Backup is sent Sunday 2AM UTC to enabled admins
+
+#### Classic Backup Configuration
+Edit `config.py` to change backup parameters:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `CLASSIC_BACKUP_ENABLED` | `true` | Enable/disable classic backups |
+| `CLASSIC_BACKUP_DAY` | `3` (Thursday) | Day of week (0=Monday, 6=Sunday) |
+| `BACKUP_HOUR` | `2` AM | Hour of day in UTC (0-23) |
+| `CLASSIC_BACKUP_RETENTION_COUNT` | `4` | Number of backups to keep |
+
+To change classic backup to daily:
+```python
+# In infra/backup.py - for DAILY classic backups:
+CLASSIC_BACKUP_DAY = None  # Run every day
+# Or set to specific day: 0=Monday, 1=Tuesday, ..., 6=Sunday
+```
+
+For daily Telegram backups, edit `infra/backup.py`:
+```python
+# Change TELEGRAM_BACKUP_DAY to None for daily:
+TELEGRAM_BACKUP_DAY = None  # Run every day
+```
+
+### External Cron-Based Backups (Alternative)
+
+Set up cron to backup data files externally instead of using internal backups:
 
 ```bash
 # Backup daily at 2 AM
 0 2 * * * tar -czf /backups/gpro-bot-$(date +\%Y\%m\%d).tar.gz /home/ubuntu/gpro-qualy-reminder-bot/*.json
 ```
+
+To disable internal backups when using cron:
+```bash
+# Add to .env file:
+CLASSIC_BACKUP_ENABLED=false
+```
+
+This prevents redundancy with cron-based backups.
 
 ### Manual Backup
 ```bash
