@@ -164,7 +164,7 @@ journalctl -u gpro -f --output=cat  # if deployed
 /notify        # Send test notification (any user can use for testing)
 ```
 
-**Note:** The project includes 217+ pytest tests covering all major functionality.
+**Note:** The project includes 311 pytest tests covering all major functionality.
 
 ## Data Files
 
