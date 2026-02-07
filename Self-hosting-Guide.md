@@ -298,7 +298,7 @@ Each admin can enable/disable Telegram backups independently via `/backup` menu:
 - Backup is sent Sunday 2AM UTC to enabled admins
 
 #### Classic Backup Configuration
-Edit `config.py` to change backup parameters:
+Edit `config.py` to enable/disable or change classic backup parameters:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -306,6 +306,8 @@ Edit `config.py` to change backup parameters:
 | `CLASSIC_BACKUP_DAY` | `3` (Thursday) | Day of week (0=Monday, 6=Sunday) |
 | `BACKUP_HOUR` | `2` AM | Hour of day in UTC (0-23) |
 | `CLASSIC_BACKUP_RETENTION_COUNT` | `4` | Number of backups to keep |
+
+To disable classic backups entirely, set `CLASSIC_BACKUP_ENABLED=false` in `config.py`.
 
 To change classic backup to daily:
 ```python
