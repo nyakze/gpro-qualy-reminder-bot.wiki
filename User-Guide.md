@@ -14,6 +14,7 @@ The bot automatically sends notifications for GPRO qualification deadlines:
 - **Race live** - Notification when the race goes live (6-minute window)
 - **Race replay** - Notification when race replay is available
 - **Race results** - Notification when official results are available
+- **New season reminder** - Notification when a new season calendar is published
 
 ### Weather Forecast
 When qualifying opens, the bot automatically fetches weather data for:

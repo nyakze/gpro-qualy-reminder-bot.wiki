@@ -164,7 +164,7 @@ journalctl -u gpro -f --output=cat  # if deployed
 /notify        # Send test notification (any user can use for testing)
 ```
 
-**Note:** The project includes 217 pytest tests covering all major functionality.
+**Note:** The project includes 217+ pytest tests covering all major functionality.
 
 ## Data Files
 
@@ -303,31 +303,25 @@ Edit `config.py` to change backup parameters:
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `CLASSIC_BACKUP_ENABLED` | `true` | Enable/disable classic backups |
-| `CLASSIC_BACKUP_DAY` | `3` (Thursday) | Day of week (0=Monday, 6=Sunday) |
+| `CLASSIC_BACKUP_DAY` | `3` (Thursday) | Day of week (0=Monday, 6=Sunday) or `None` for daily |
 | `BACKUP_HOUR` | `2` AM | Hour of day in UTC (0-23) |
 | `CLASSIC_BACKUP_RETENTION_COUNT` | `4` | Number of backups to keep |
 
-To change classic backup to daily:
-```python
-# In infra/backup.py - for DAILY classic backups:
-CLASSIC_BACKUP_DAY = None  # Run every day
+To change classic backup to daily, set `CLASSIC_BACKUP_DAY=None` in your `.env` file:
+```bash
+# In .env file - for DAILY classic backups:
+CLASSIC_BACKUP_DAY=None  # Run every day
 # Or set to specific day: 0=Monday, 1=Tuesday, ..., 6=Sunday
 ```
 
-
-For daily Telegram backups, edit `infra/backup.py`:
-```python
-# Change TELEGRAM_BACKUP_DAY to None for daily:
-TELEGRAM_BACKUP_DAY = None  # Run every day
-```
-
-These values can also be set in `.env` file:
+For daily Telegram backups, set `TELEGRAM_BACKUP_DAY=None` in your `.env` file:
 ```bash
 # In .env file:
-CLASSIC_BACKUP_DAY=None  # Daily classic backups
 TELEGRAM_BACKUP_DAY=None  # Daily telegram backups
 CLASSIC_BACKUP_ENABLED=true # Enable/disable classic backup
 ```
+
+Note: Both `CLASSIC_BACKUP_DAY` and `TELEGRAM_BACKUP_DAY` can be set in `.env` file. Set to `None` for daily backups, or 0-6 for specific days.
 
 ### External Cron-Based Backups (Alternative)
 

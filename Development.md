@@ -312,7 +312,7 @@ logger.error(f"Failed to send notification: {e}")
 
 ## Testing
 
-The project includes a comprehensive pytest test suite with **217 tests** covering all major functionality.
+The project includes a comprehensive pytest test suite with **217+ tests** covering all major functionality.
 
 ### Test Organization
 
