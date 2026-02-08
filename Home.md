@@ -1,4 +1,4 @@
-# GPRO Bot Wiki
+# GPRO Qualy Reminder Bot Wiki
 
 Welcome to the GPRO Bot documentation!
 
@@ -10,9 +10,9 @@ Welcome to the GPRO Bot documentation!
 
 **[🛠️ Development](Development)** - For developers: architecture, API integration, adding features, debugging
 
-## 📱 What is GPRO Bot?
+## 📱 What is GPRO Qualy Reminder Bot?
 
-GPRO Bot is a Telegram bot for Grand Prix Racing Online players that sends automatic qualification deadline notifications.
+GPRO Bot is a Telegram bot for Grand Prix Racing Online (gpro.net) players that sends automatic qualification deadline notifications.
 
 **Key features:**
 - 🔔 Automatic qualifying notifications (3d, 2d, 1d, 2h, 10min before closes)
