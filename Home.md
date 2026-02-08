@@ -62,7 +62,7 @@ No setup required - just click and start using it.
 
 ## 🤝 Contributing
 
-Found a bug? Have a feature idea? Check out the [GitHub repository](https://github.com/nyakze/gpro-qualy-reminder-bot)!
+Found a bug? Have a feature idea? Post it in [Issues на GitHub](https://github.com/nyakze/gpro-qualy-reminder-bot/issues), or [GPRO forum thread](https://gpro.net/gb/forum/ViewTopic.asp?TopicId=33167)
 
 ## 📄 License
 
