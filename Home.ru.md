@@ -62,7 +62,7 @@ GPRO Qualy Reminder Бот — это Telegram-бот для игроков Gran
 
 ## 🤝 Участие в проекте
 
-Нашли баг? Есть идея для функции? Ознакомьтесь с [репозиторием на GitHub](https://github.com/nyakze/gpro-qualy-reminder-bot)!
+Нашли баг? Есть идея для функции? Можете поделиться в [Issues на GitHub](https://github.com/nyakze/gpro-qualy-reminder-bot/issues), или в теме на [форуме GPRO](https://gpro.net/gb/forum/ViewTopic.asp?TopicId=33167)
 
 ## 📄 Лицензия
 
